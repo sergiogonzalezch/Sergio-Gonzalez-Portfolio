@@ -1,0 +1,256 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/space-grotesk';
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/jetbrains-mono';
+
+/* Classes built at runtime by the contact form script. */
+@source inline("text-dim text-signal text-alert");
+
+/* ───────────────────────── Fabricator Deck · design tokens ───────────────────────── */
+@theme {
+  --color-void: #07090f;
+  --color-hull: #0e1320;
+  --color-hull-2: #121a2b;
+  --color-line: #1e2a44;
+  --color-line-bright: #2c3d62;
+  --color-signal: #3df2e0;
+  --color-amber: #ffb547;
+  --color-synth: #8b7cff;
+  --color-ink: #e6edf7;
+  --color-dim: #8a97b1;
+  --color-alert: #ff6b6b;
+
+  --font-display: 'Space Grotesk Variable', system-ui, sans-serif;
+  --font-sans: 'Inter Variable', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+}
+
+:root {
+  color-scheme: dark;
+}
+
+/* The background lives on <html> so that z-index:-1 layers (the dot grid)
+   paint above it instead of disappearing behind <body>. */
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
+  background:
+    radial-gradient(1200px 600px at 85% -10%, rgb(139 124 255 / 0.12), transparent 60%),
+    radial-gradient(900px 500px at -10% 20%, rgb(61 242 224 / 0.07), transparent 60%),
+    var(--color-void);
+}
+
+body {
+  font-family: var(--font-sans);
+  color: var(--color-ink);
+  min-height: 100dvh;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Node-editor canvas: dotted grid, like a ComfyUI workspace */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: radial-gradient(circle, rgb(44 61 98 / 0.55) 1px, transparent 1.4px);
+  background-size: 22px 22px;
+  mask-image: radial-gradient(ellipse at 50% 30%, #000 25%, transparent 80%);
+}
+
+::selection {
+  background: rgb(61 242 224 / 0.3);
+  color: var(--color-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-signal);
+  outline-offset: 3px;
+}
+
+/* ───────────────────────── HUD primitives ───────────────────────── */
+
+@layer components {
+/* Node: rounded panel with an input socket (left) and an output socket (right),
+   like a node in a ComfyUI graph. --socket sets the data-type colour. */
+.hud-panel {
+  --socket: var(--color-signal);
+  position: relative;
+  background: linear-gradient(180deg, rgb(20 28 46 / 0.92), rgb(14 19 32 / 0.92));
+  border: 1px solid var(--color-line);
+  border-radius: 12px;
+  box-shadow: 0 10px 30px -12px rgb(0 0 0 / 0.6), inset 0 1px 0 rgb(255 255 255 / 0.03);
+  backdrop-filter: blur(6px);
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.hud-panel::before,
+.hud-panel::after {
+  content: '';
+  position: absolute;
+  top: 22px;
+  width: 11px;
+  height: 11px;
+  border-radius: 999px;
+  background: var(--color-void);
+  border: 2px solid var(--socket);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--socket) 60%, transparent);
+  pointer-events: none;
+}
+.hud-panel::before { left: -6px; }
+.hud-panel::after { right: -6px; background: var(--socket); }
+.hud-panel:hover {
+  border-color: color-mix(in srgb, var(--socket) 45%, var(--color-line));
+  box-shadow: 0 14px 40px -14px color-mix(in srgb, var(--socket) 35%, transparent);
+}
+.node-synth { --socket: var(--color-synth); }
+.node-amber { --socket: var(--color-amber); }
+
+/* Node title bar */
+.node-head {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.7rem 1.25rem;
+  border-bottom: 1px solid var(--color-line);
+  background: rgb(7 9 15 / 0.45);
+  border-radius: 12px 12px 0 0;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  color: var(--color-dim);
+}
+.node-head::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--socket);
+  flex: none;
+}
+
+/* Small typed socket, used inline in node bodies */
+.socket {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  border: 2px solid currentColor;
+  flex: none;
+}
+
+.hud-label {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-dim);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  padding: 0.2rem 0.55rem;
+  border-radius: 6px;
+  border: 1px solid var(--color-line-bright);
+  color: var(--color-ink);
+  background: rgb(7 9 15 / 0.6);
+  white-space: nowrap;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 0.8rem 1.25rem;
+  border: 1px solid var(--color-line-bright);
+  color: var(--color-ink);
+  background: rgb(14 19 32 / 0.8);
+  border-radius: 8px;
+  transition: background 0.2s, color 0.2s, border-color 0.2s, transform 0.2s;
+}
+.btn:hover { border-color: var(--color-signal); color: var(--color-signal); transform: translateY(-1px); }
+.btn-primary {
+  background: var(--color-signal);
+  border-color: var(--color-signal);
+  color: var(--color-void);
+  font-weight: 600;
+}
+.btn-primary:hover { background: #7ff8ee; color: var(--color-void); }
+
+.link-signal {
+  color: var(--color-signal);
+  text-decoration: underline;
+  text-decoration-color: rgb(61 242 224 / 0.35);
+  text-underline-offset: 3px;
+  transition: text-decoration-color 0.2s;
+}
+.link-signal:hover { text-decoration-color: var(--color-signal); }
+
+/* Blinking caret */
+.caret::after {
+  content: '▍';
+  margin-left: 2px;
+  color: var(--color-signal);
+  animation: blink 1s steps(1) infinite;
+}
+@keyframes blink { 50% { opacity: 0; } }
+
+/* Status LED */
+.led {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--color-signal);
+  box-shadow: 0 0 8px var(--color-signal);
+  animation: pulse 2.4s ease-in-out infinite;
+}
+.led-amber { background: var(--color-amber); box-shadow: 0 0 8px var(--color-amber); }
+.led-synth { background: var(--color-synth); box-shadow: 0 0 8px var(--color-synth); }
+@keyframes pulse { 50% { opacity: 0.45; } }
+}
+
+/* Scroll progress, like ComfyUI's queue progress bar */
+.queue-bar {
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  height: 2px;
+  width: 100%;
+  transform-origin: left;
+  transform: scaleX(var(--progress, 0));
+  background: linear-gradient(90deg, var(--color-signal), var(--color-synth));
+  box-shadow: 0 0 8px rgb(61 242 224 / 0.6);
+}
+
+/* Active nav item */
+.nav-link.is-active { color: var(--color-signal); }
+
+/* Module "fabrication" reveal on scroll */
+[data-module] {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+[data-module].is-online {
+  opacity: 1;
+  transform: none;
+}
+.no-js [data-module] { opacity: 1; transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+  [data-module] { opacity: 1; transform: none; }
+}

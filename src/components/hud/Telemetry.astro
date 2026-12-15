@@ -1,0 +1,10 @@
+---
+import { profile } from '@/data/profile';
+---
+
+<div class="hud-label flex flex-wrap items-center gap-x-5 gap-y-1">
+  <span class="flex items-center gap-2"><span class="led" aria-hidden="true"></span>SYS.STATUS: ONLINE</span>
+  <span>LAT {profile.coords.lat}</span>
+  <span>LON {profile.coords.lon}</span>
+  <span class="hidden sm:inline">UTC−6</span>
+</div>

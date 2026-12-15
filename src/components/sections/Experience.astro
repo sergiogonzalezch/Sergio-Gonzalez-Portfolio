@@ -1,0 +1,93 @@
+---
+import SectionHeader from '@/components/hud/SectionHeader.astro';
+import { experience } from '@/data/experience';
+import type { Lang } from '@/i18n/ui';
+import { pick, useTranslations } from '@/i18n/utils';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<section id="experience" class="mx-auto max-w-6xl px-5 py-20" aria-labelledby="experience-title">
+  <SectionHeader id="experience" label={t('exp.label')} title={t('exp.title')} />
+
+  <!-- Each job is a node; the dashed rail on the left is the wire that chains them. -->
+  <ol class="rail relative space-y-8 pl-6 sm:pl-10">
+    {
+      experience.map((job, i) => (
+        <li data-module class:list={['relative', job.current && 'is-current']}>
+          <div class:list={['hud-panel', i === 0 && 'node-synth']}>
+            <div class="node-head flex-wrap justify-between">
+              <span class="flex-1 text-amber">{job.org}</span>
+              <span class:list={[job.current ? 'text-signal' : 'text-dim']}>{pick(job.period, lang)}</span>
+            </div>
+            <div class="p-6 sm:p-7">
+              <h3 class="font-display text-xl font-semibold text-ink">{pick(job.role, lang)}</h3>
+              <p class="mt-3 leading-relaxed text-dim">{pick(job.summary, lang)}</p>
+              <ul class="mt-4 space-y-2 text-sm leading-relaxed">
+                {job.bullets.map((b) => (
+                  <li class="flex gap-3">
+                    <span class="socket mt-[0.4rem] h-2 w-2 text-signal" aria-hidden="true" />
+                    <span class="text-ink/85">{pick(b, lang)}</span>
+                  </li>
+                ))}
+              </ul>
+
+              {job.projects && (
+                <div class="mt-6">
+                  <p class="hud-label">{t('exp.projects')}</p>
+                  <ul class="mt-3 grid gap-3 md:grid-cols-3">
+                    {job.projects.map((p) => (
+                      <li class="rounded-lg border border-line bg-void/50 p-4">
+                        <p class="font-display font-semibold text-ink">{p.name}</p>
+                        <p class="mt-1.5 text-sm leading-relaxed text-dim">{pick(p.text, lang)}</p>
+                        <p class="mt-3 font-mono text-xs text-dim/80">{p.stack.join(' · ')}</p>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+          </div>
+        </li>
+      ))
+    }
+  </ol>
+</section>
+
+<style>
+  /* The rail is the wire that chains the jobs; each node is plugged in with a curved patch cable. */
+  .rail::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 1.75rem;
+    left: 0;
+    width: 2px;
+    background: repeating-linear-gradient(to bottom, var(--color-line-bright) 0 6px, transparent 6px 11px);
+  }
+  .rail > li::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -1.5rem;
+    width: calc(1.5rem - 6px);
+    height: 28px;
+    border-left: 2px solid var(--color-line-bright);
+    border-bottom: 2px solid var(--color-line-bright);
+    border-bottom-left-radius: 14px;
+  }
+  .rail > li.is-current::before {
+    border-color: var(--color-synth);
+    filter: drop-shadow(0 0 4px rgb(139 124 255 / 0.6));
+  }
+  @media (min-width: 640px) {
+    .rail > li::before {
+      left: -2.5rem;
+      width: calc(2.5rem - 6px);
+    }
+  }
+</style>

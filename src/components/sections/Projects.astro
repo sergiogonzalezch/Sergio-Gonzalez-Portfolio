@@ -1,0 +1,54 @@
+---
+import ProjectCard from '@/components/ProjectCard.astro';
+import SectionHeader from '@/components/hud/SectionHeader.astro';
+import { profile } from '@/data/profile';
+import { featured, more } from '@/data/projects';
+import type { Lang } from '@/i18n/ui';
+import { pick, useTranslations } from '@/i18n/utils';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<section id="projects" class="mx-auto max-w-6xl px-5 py-20" aria-labelledby="projects-title">
+  <SectionHeader id="projects" label={t('projects.label')} title={t('projects.title')} intro={t('projects.intro')} />
+
+  <div class="grid gap-6 lg:grid-cols-2">
+    {featured.map((p, i) => <ProjectCard project={p} lang={lang} wide={i === 0} />)}
+  </div>
+
+  <div class="mt-16" data-module>
+    <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+      <h3 class="font-display text-xl font-semibold text-ink">{t('projects.more')}</h3>
+      <a href={`${profile.github}?tab=repositories`} target="_blank" rel="noopener" class="link-signal font-mono text-sm">
+        {t('projects.all')} ↗
+      </a>
+    </div>
+    <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {
+        more.map((m) => (
+          <li>
+            <a
+              href={m.href}
+              target="_blank"
+              rel="noopener"
+              class="group flex h-full flex-col rounded-xl border border-line bg-hull/60 p-5 transition-colors hover:border-signal/60"
+            >
+              <span class="flex items-center justify-between font-display font-semibold text-ink">
+                {m.name}
+                <span class="font-mono text-xs text-dim transition-colors group-hover:text-signal" aria-hidden="true">
+                  ↗
+                </span>
+              </span>
+              <span class="mt-2 text-sm leading-relaxed text-dim">{pick(m.summary, lang)}</span>
+              <span class="mt-auto pt-4 font-mono text-xs text-dim/80">{m.stack.join(' · ')}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>

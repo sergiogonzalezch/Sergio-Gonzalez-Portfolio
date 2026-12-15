@@ -1,0 +1,34 @@
+---
+interface Props {
+  lines: readonly string[];
+}
+const { lines } = Astro.props;
+---
+
+<div class="font-mono text-xs leading-relaxed text-dim sm:text-sm" data-bootlog aria-hidden="true">
+  {
+    lines.map((line, i) => (
+      <p class="boot-line" style={`--i:${i}`}>
+        <span class="text-signal">&gt;</span> {line}
+        {i === lines.length - 1 && <span class="ml-1 text-signal">✓</span>}
+      </p>
+    ))
+  }
+</div>
+
+<style>
+  .boot-line {
+    overflow: hidden;
+    white-space: nowrap;
+    width: 0;
+    animation: type 0.3s steps(30, end) forwards;
+    animation-delay: calc(var(--i) * 0.22s + 0.1s);
+  }
+  @keyframes type {
+    to { width: 100%; }
+  }
+  :global(html.booted) .boot-line { width: 100%; animation: none; }
+  @media (prefers-reduced-motion: reduce) {
+    .boot-line { width: 100%; animation: none; }
+  }
+</style>

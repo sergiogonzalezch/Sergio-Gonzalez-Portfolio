@@ -1,0 +1,25 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { ui } from '@/i18n/ui';
+
+const es = ui.es;
+const en = ui.en;
+---
+
+<BaseLayout lang="es" title={`404 · ${es['404.title']}`} noindex>
+  <section class="mx-auto flex min-h-[70vh] max-w-3xl flex-col items-start justify-center px-5">
+    <p class="hud-label flex items-center gap-2 text-alert">
+      <span class="led" style="background:#ff6b6b;box-shadow:0 0 8px #ff6b6b" aria-hidden="true"></span>
+      ERR 404 · NO CARRIER
+    </p>
+    <h1 class="mt-5 font-display text-5xl font-semibold tracking-tight sm:text-6xl">
+      {es['404.title']} <span class="text-dim">/ {en['404.title']}</span>
+    </h1>
+    <p class="mt-4 text-lg text-dim">{es['404.text']}</p>
+    <p class="text-dim/80">{en['404.text']}</p>
+    <div class="mt-8 flex flex-wrap gap-3">
+      <a href="/" class="btn btn-primary">← {es['404.back']}</a>
+      <a href="/en/" class="btn">{en['404.back']}</a>
+    </div>
+  </section>
+</BaseLayout>

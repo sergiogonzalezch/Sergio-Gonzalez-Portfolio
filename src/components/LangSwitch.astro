@@ -1,0 +1,30 @@
+---
+import { getRelativeLocaleUrl } from 'astro:i18n';
+import { languages, type Lang } from '@/i18n/ui';
+import { useTranslations } from '@/i18n/utils';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<nav aria-label={t('lang.switch')} class="flex items-center font-mono text-xs">
+  {
+    (Object.keys(languages) as Lang[]).map((code, i) => (
+      <>
+        {i > 0 && <span class="px-1.5 text-line-bright" aria-hidden="true">/</span>}
+        <a
+          href={getRelativeLocaleUrl(code, '')}
+          hreflang={code}
+          lang={code}
+          aria-current={code === lang ? 'true' : undefined}
+          class:list={['px-1 py-1 transition-colors', code === lang ? 'text-signal' : 'text-dim hover:text-ink']}
+        >
+          {languages[code]}
+        </a>
+      </>
+    ))
+  }
+</nav>

@@ -1,0 +1,61 @@
+---
+import { courses, degrees } from '@/data/education';
+import { profile } from '@/data/profile';
+import type { Lang } from '@/i18n/ui';
+import { pick, useTranslations } from '@/i18n/utils';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<div id="education" class="mt-10" aria-labelledby="education-title">
+  <h3 id="education-title" class="sr-only">{t('edu.title')}</h3>
+  <div class="grid gap-6 lg:grid-cols-[1fr_1.3fr]">
+    <div data-module class="hud-panel node-amber h-fit min-w-0">
+      <div class="node-head"><span class="flex-1">{t('edu.degrees')}</span></div>
+      <ul class="space-y-6 p-6">
+        {
+          degrees.map((d) => (
+            <li>
+              <p class="font-mono text-xs text-amber">{d.period}</p>
+              <p class="mt-1 font-display text-lg font-semibold text-ink">{pick(d.title, lang)}</p>
+              <p class="mt-0.5 text-sm text-dim">{d.school}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <div data-module class="hud-panel min-w-0">
+      <div class="node-head flex-wrap">
+        <span class="flex-1">{t('edu.courses')}</span>
+        <a href={profile.linkedin} target="_blank" rel="noopener" class="link-signal normal-case">
+          {t('edu.verify')} ↗
+        </a>
+      </div>
+      <div class="space-y-6 p-6">
+        {
+          courses.map((group) => (
+            <div>
+              <p class="font-mono text-xs text-signal">{group.year}</p>
+              <ul class="mt-2 divide-y divide-line">
+                {group.items.map((c) => (
+                  <li class="flex items-baseline justify-between gap-4 py-2.5">
+                    <div>
+                      <span class="text-ink">{pick(c.title, lang)}</span>
+                      <p class="font-mono text-xs text-dim">{c.org}</p>
+                    </div>
+                    <span class="chip shrink-0">{pick(c.area, lang)}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</div>

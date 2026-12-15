@@ -1,0 +1,75 @@
+---
+import HeroGraph from '@/components/HeroGraph.astro';
+import BootLog from '@/components/hud/BootLog.astro';
+import Telemetry from '@/components/hud/Telemetry.astro';
+import { profile } from '@/data/profile';
+import type { Lang } from '@/i18n/ui';
+import { pick, useTranslations } from '@/i18n/utils';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const [roleA, roleB] = t('hero.role').split(' · ');
+---
+
+<section id="top" class="relative mx-auto max-w-6xl px-5 pt-14 pb-20 sm:pt-20 lg:pt-24" aria-labelledby="hero-title">
+  <Telemetry />
+
+  <div class="mt-10 grid items-center gap-12 lg:grid-cols-[1fr_1.12fr]">
+    <div class="min-w-0">
+      <BootLog lines={t('hero.boot')} />
+
+      <h1 id="hero-title" class="hero-reveal mt-8 font-display text-5xl leading-[1.02] font-semibold tracking-tight sm:text-6xl">
+        {profile.name}
+        <span class="mt-4 block text-3xl leading-tight sm:text-4xl">
+          <span class="bg-gradient-to-r from-signal to-[#7fb8ff] bg-clip-text text-transparent">{roleA}</span>
+          <span class="block text-synth"><span class="text-dim">×</span> {roleB}</span>
+        </span>
+      </h1>
+
+      <p class="hero-reveal mt-6 max-w-xl text-lg leading-relaxed text-dim" style="--d:0.15s">
+        {t('hero.tagline')}
+      </p>
+
+      <div class="hero-reveal mt-9 flex flex-wrap gap-3" style="--d:0.3s">
+        <a href="#projects" class="btn btn-primary">{t('hero.cta.projects')} <span aria-hidden="true">→</span></a>
+        <a href={pick(profile.cv, lang)} class="btn" download>
+          <span aria-hidden="true">↓</span>
+          {t('hero.cta.cv')}
+        </a>
+        <a href="#contact" class="btn">{t('hero.cta.contact')}</a>
+      </div>
+
+      <div class="hero-reveal mt-8 flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-xs text-dim" style="--d:0.45s">
+        <a href={profile.github} target="_blank" rel="me noopener" class="hover:text-signal">
+          github.com/{profile.githubHandle}
+        </a>
+        <span class="h-3 w-px bg-line-bright" aria-hidden="true"></span>
+        <a href={profile.linkedin} target="_blank" rel="me noopener" class="hover:text-signal">LinkedIn</a>
+      </div>
+    </div>
+
+    <div class="hero-reveal min-w-0" style="--d:-0.9s">
+      <HeroGraph label={t('hero.graph')} hint={t('hero.hint')} hintTouch={t('hero.hint.touch')} goTo={t('hero.goto')} />
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero-reveal {
+    opacity: 0;
+    transform: translateY(12px);
+    animation: rise 0.8s ease forwards;
+    animation-delay: calc(1s + var(--d, 0s));
+  }
+  @keyframes rise {
+    to { opacity: 1; transform: none; }
+  }
+  /* Already booted in this session: show everything at once. */
+  :global(html.booted) .hero-reveal { opacity: 1; transform: none; animation: none; }
+  @media (prefers-reduced-motion: reduce) {
+    .hero-reveal { opacity: 1; transform: none; animation: none; }
+  }
+</style>

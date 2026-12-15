@@ -1,0 +1,36 @@
+---
+import SectionHeader from '@/components/hud/SectionHeader.astro';
+import { skills } from '@/data/skills';
+import type { Lang } from '@/i18n/ui';
+import { pick, useTranslations } from '@/i18n/utils';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const accent = { signal: 'text-signal', synth: 'text-synth', amber: 'text-amber' } as const;
+const tone = { signal: '', synth: 'node-synth', amber: 'node-amber' } as const;
+---
+
+<section id="stack" class="mx-auto max-w-6xl px-5 py-20" aria-labelledby="stack-title">
+  <SectionHeader id="stack" label={t('stack.label')} title={t('stack.title')} intro={t('stack.intro')} />
+
+  <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+    {
+      skills.map((g) => (
+        <div data-module class:list={['hud-panel', tone[g.accent]]}>
+          <div class="node-head">
+            <span class="flex-1 text-ink">{pick(g.name, lang)}</span>
+            <span class={accent[g.accent]}>{g.code}</span>
+          </div>
+          <ul class="flex flex-wrap gap-2 p-5">
+            {g.items.map((s) => (
+              <li class="chip">{s}</li>
+            ))}
+          </ul>
+        </div>
+      ))
+    }
+  </div>
+</section>

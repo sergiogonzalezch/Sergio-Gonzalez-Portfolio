@@ -1,0 +1,70 @@
+---
+// Ship-schematic style diagram of LoreMaster's RAG pipeline.
+interface Props {
+  label: string;
+}
+const { label } = Astro.props;
+
+const nodes = [
+  { x: 10, y: 20, w: 110, label: 'Lore docs', sub: 'PDF · MD · TXT', tone: 'amber' },
+  { x: 150, y: 20, w: 110, label: 'Embeddings', sub: 'Ollama', tone: 'synth' },
+  { x: 290, y: 20, w: 110, label: 'Qdrant', sub: 'vector store', tone: 'signal' },
+  { x: 10, y: 110, w: 110, label: 'React 19', sub: 'SPA · TS', tone: 'signal' },
+  { x: 150, y: 110, w: 110, label: 'FastAPI', sub: 'retrieve + prompt', tone: 'signal' },
+  { x: 290, y: 110, w: 110, label: 'LLM · ComfyUI', sub: 'text · images', tone: 'synth' },
+] as const;
+
+const color = { signal: '#3df2e0', synth: '#8b7cff', amber: '#ffb547' } as const;
+---
+
+<figure class="diagram">
+  <svg viewBox="0 0 410 170" role="img" aria-label={label} class="h-auto w-full">
+    <defs>
+      <marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M0,0 L8,4 L0,8 z" fill="#2c3d62"></path>
+      </marker>
+    </defs>
+
+    <!-- ingest path -->
+    <path class="flow" d="M120 42 H150" marker-end="url(#arrow)"></path>
+    <path class="flow" d="M260 42 H290" marker-end="url(#arrow)"></path>
+    <!-- query path -->
+    <path class="flow" d="M120 132 H150" marker-end="url(#arrow)"></path>
+    <path class="flow" d="M345 64 V110" marker-end="url(#arrow)"></path>
+    <path class="flow" d="M260 132 H290" marker-end="url(#arrow)"></path>
+    <path class="flow" d="M205 110 Q 250 80 300 64" marker-end="url(#arrow)"></path>
+
+    {
+      nodes.map((n) => (
+        <g>
+          <rect x={n.x} y={n.y} width={n.w} height="44" rx="7" fill="#0b101b" stroke={color[n.tone]} stroke-opacity="0.65" />
+          <circle cx={n.x} cy={n.y + 22} r="3.5" fill="#07090f" stroke={color[n.tone]} stroke-width="1.5" />
+          <circle cx={n.x + n.w} cy={n.y + 22} r="3.5" fill={color[n.tone]} />
+          <text x={n.x + 12} y={n.y + 19} class="t-main">{n.label}</text>
+          <text x={n.x + 12} y={n.y + 34} class="t-sub">{n.sub}</text>
+        </g>
+      ))
+    }
+  </svg>
+</figure>
+
+<style>
+  .diagram :global(.t-main) {
+    font: 600 11px var(--font-mono);
+    fill: var(--color-ink);
+  }
+  .diagram :global(.t-sub) {
+    font: 9px var(--font-mono);
+    fill: var(--color-dim);
+  }
+  .flow {
+    fill: none;
+    stroke: #2c3d62;
+    stroke-width: 1.5;
+    stroke-dasharray: 4 4;
+    animation: flow 1.2s linear infinite;
+  }
+  @keyframes flow {
+    to { stroke-dashoffset: -16; }
+  }
+</style>
